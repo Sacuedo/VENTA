@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Venta de Pollos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #ff6b6b;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-venta {
+            background: linear-gradient(45deg, #28a745, #20c997);
+        }
+
+        .btn-compra {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+        }
+
+        .resumen {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-align: center;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .transacciones {
+            grid-column: span 2;
+        }
+
+        .transaccion-item {
+            background: white;
+            border-left: 4px solid #ff6b6b;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .transaccion-venta {
+            border-left-color: #28a745;
+        }
+
+        .transaccion-compra {
+            border-left-color: #dc3545;
+        }
+
+        .inventario {
+            grid-column: span 2;
+        }
+
+        .producto-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #ffa500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stock-bajo {
+            border-left-color: #dc3545;
+            background-color: #fff5f5;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .resumen, .transacciones, .inventario {
+                grid-column: span 1;
+            }
+        }
+
+        .alert {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .btn-eliminar {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            font-size: 12px;
+            padding: 5px 10px;
+            margin-left: 10px;
+        }
+
+        .btn-guardar {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            font-size: 18px;
+            padding: 15px 30px;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .cambio-section {
+            background: #e8f5e8;
+            border: 2px solid #28a745;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .cambio-display {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #28a745;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐔 Sistema de Venta de Pollos</h1>
+            <p>Administra tu negocio y controla tus ganancias</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Sección de Gestión de Productos -->
+            <div class="section">
+                <h2>Gestión de Productos</h2>
+                <div class="form-group">
+                    <label for="nombreProducto">Nombre del Producto:</label>
+                    <input type="text" id="nombreProducto" placeholder="Ej: Pollo entero">
+                </div>
+                <div class="form-group">
+                    <label for="precioProducto">Precio (Bs):</label>
+                    <input type="number" id="precioProducto" step="0.01" placeholder="13.00">
+                </div>
+                <div class="form-group">
+                    <label for="stockInicial">Stock Inicial:</label>
+                    <input type="number" id="stockInicial" placeholder="10">
+                </div>
+                <button class="btn" onclick="agregarProducto()">Agregar Producto</button>
+            </div>
+
+            <!-- Sección de Transacciones -->
+            <div class="section">
+                <h2>Transacciones</h2>
+                <div class="form-group">
+                    <label for="productoSelect">Seleccionar Producto:</label>
+                    <select id="productoSelect">
+                        <option value="">Selecciona un producto</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cantidad">Cantidad:</label>
+                    <input type="number" id="cantidad" placeholder="1" min="1" oninput="calcularTotal()">
+                </div>
+                <div class="form-group">
+                    <label for="tipoTransaccion">Tipo de Transacción:</label>
+                    <select id="tipoTransaccion" onchange="mostrarCambioSection()">
+                        <option value="venta">Venta</option>
+                        <option value="compra">Compra (Stock)</option>
+                    </select>
+                </div>
+                
+                <!-- Sección de cambio solo para ventas -->
+                <div id="cambioSection" class="cambio-section">
+                    <div class="form-group">
+                        <label for="totalVenta">Total de la Venta (Bs):</label>
+                        <input type="number" id="totalVenta" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="metodoPago">Método de Pago:</label>
+                        <select id="metodoPago" onchange="cambiarMetodoPago()">
+                            <option value="efectivo">💵 Efectivo</option>
+                            <option value="qr">📱 Pago QR</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="montoEfectivoGroup">
+                        <label for="montoPagado">Monto Pagado por el Cliente (Bs):</label>
+                        <input type="number" id="montoPagado" step="0.01" placeholder="20.00" oninput="calcularCambio()">
+                    </div>
+                    <div class="cambio-display" id="cambioDisplay">
+                        Cambio: 0.00 Bs
+                    </div>
+                </div>
+                
+                <button class="btn btn-venta" onclick="realizarTransaccion()">Registrar Transacción</button>
+            </div>
+
+            <!-- Resumen Financiero -->
+            <div class="section resumen">
+                <h2>Resumen Financiero</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalVentas">0.00</div>
+                        <div>Total Ventas (Bs)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalCompras">0.00</div>
+                        <div>Total Compras (Bs)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="ganancia">0.00</div>
+                        <div>Ganancia/Pérdida (Bs)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventario Actual -->
+            <div class="section inventario">
+                <h2>Inventario Actual</h2>
+                <div id="inventarioLista">
+                    <p style="text-align: center; color: #666;">No hay productos en el inventario</p>
+                </div>
+            </div>
+
+            <!-- Historial de Transacciones -->
+            <div class="section transacciones">
+                <h2>Historial de Transacciones</h2>
+                <button class="btn btn-guardar" onclick="generarPDF()">📄 Guardar Reporte en PDF</button>
+                <div id="transaccionesLista">
+                    <p style="text-align: center; color: #666;">No hay transacciones registradas</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Incluir jsPDF para generar PDFs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        // Variables globales
+        let productos = {};
+        let transacciones = [];
+        let totalVentas = 0;
+        let totalCompras = 0;
+
+        // Función para agregar productos
+        function agregarProducto() {
+            const nombre = document.getElementById('nombreProducto').value.trim();
+            const precio = parseFloat(document.getElementById('precioProducto').value);
+            const stock = parseInt(document.getElementById('stockInicial').value);
+
+            if (!nombre || isNaN(precio) || isNaN(stock) || precio <= 0 || stock < 0) {
+                mostrarAlerta('Por favor, completa todos los campos correctamente', 'error');
+                return;
+            }
+
+            productos[nombre] = {
+                precio: precio,
+                stock: stock
+            };
+
+            actualizarProductoSelect();
+            actualizarInventario();
+            limpiarFormularioProducto();
+            mostrarAlerta(`Producto "${nombre}" agregado exitosamente`, 'success');
+        }
+
+        // Función para realizar transacciones
+        function realizarTransaccion() {
+            const productoNombre = document.getElementById('productoSelect').value;
+            const cantidad = parseInt(document.getElementById('cantidad').value);
+            const tipo = document.getElementById('tipoTransaccion').value;
+
+            if (!productoNombre || isNaN(cantidad) || cantidad <= 0) {
+                mostrarAlerta('Por favor, selecciona un producto y cantidad válida', 'error');
+                return;
+            }
+
+            if (!productos[productoNombre]) {
+                mostrarAlerta('Producto no encontrado', 'error');
+                return;
+            }
+
+            const producto = productos[productoNombre];
+            const total = cantidad * producto.precio;
+            let cambio = 0;
+            let montoPagado = 0;
+            let metodoPago = '';
+
+            if (tipo === 'venta') {
+                if (producto.stock < cantidad) {
+                    mostrarAlerta(`Stock insuficiente. Stock actual: ${producto.stock}`, 'error');
+                    return;
+                }
+
+                metodoPago = document.getElementById('metodoPago').value;
+
+                if (metodoPago === 'efectivo') {
+                    // Validar cambio para pagos en efectivo
+                    montoPagado = parseFloat(document.getElementById('montoPagado').value);
+                    if (isNaN(montoPagado) || montoPagado < total) {
+                        mostrarAlerta('El monto pagado debe ser mayor o igual al total de la venta', 'error');
+                        return;
+                    }
+                    cambio = montoPagado - total;
+                } else {
+                    // Para pago QR, el monto pagado es exacto
+                    montoPagado = total;
+                    cambio = 0;
+                }
+
+                producto.stock -= cantidad;
+                totalVentas += total;
+                
+                const metodoPagoTexto = metodoPago === 'efectivo' ? 'Efectivo' : 'QR';
+                let mensaje = `Venta registrada: ${cantidad} x ${productoNombre} = ${total.toFixed(2)} Bs | ${metodoPagoTexto}`;
+                
+                if (metodoPago === 'efectivo') {
+                    mensaje += ` | Cambio: ${cambio.toFixed(2)} Bs`;
+                }
+                
+                mostrarAlerta(mensaje, 'success');
+            } else {
+                producto.stock += cantidad;
+                totalCompras += total;
+                mostrarAlerta(`Compra registrada: ${cantidad} x ${productoNombre} = ${total.toFixed(2)} Bs`, 'success');
+            }
+
+            // Registrar transacción
+            const transaccion = {
+                fecha: new Date().toLocaleString('es-ES'),
+                producto: productoNombre,
+                cantidad: cantidad,
+                precio: producto.precio,
+                total: total,
+                tipo: tipo
+            };
+
+            // Agregar información de pago solo para ventas
+            if (tipo === 'venta') {
+                transaccion.metodoPago = metodoPago;
+                transaccion.montoPagado = montoPagado;
+                transaccion.cambio = cambio;
+            }
+
+            transacciones.unshift(transaccion);
+
+            actualizarResumen();
+            actualizarInventario();
+            actualizarHistorial();
+            limpiarFormularioTransaccion();
+        }
+
+        // Función para actualizar el select de productos
+        function actualizarProductoSelect() {
+            const select = document.getElementById('productoSelect');
+            select.innerHTML = '<option value="">Selecciona un producto</option>';
+            
+            for (const nombre in productos) {
+                const option = document.createElement('option');
+                option.value = nombre;
+                option.textContent = `${nombre} - ${productos[nombre].precio} Bs (Stock: ${productos[nombre].stock})`;
+                select.appendChild(option);
+            }
+        }
+
+        // Función para actualizar el resumen financiero
+        function actualizarResumen() {
+            document.getElementById('totalVentas').textContent = totalVentas.toFixed(2);
+            document.getElementById('totalCompras').textContent = totalCompras.toFixed(2);
+            
+            const ganancia = totalVentas - totalCompras;
+            const gananciaDom = document.getElementById('ganancia');
+            gananciaDom.textContent = ganancia.toFixed(2);
+            gananciaDom.style.color = ganancia >= 0 ? '#28a745' : '#dc3545';
+        }
+
+        // Función para actualizar el inventario
+        function actualizarInventario() {
+            const inventarioLista = document.getElementById('inventarioLista');
+            
+            if (Object.keys(productos).length === 0) {
+                inventarioLista.innerHTML = '<p style="text-align: center; color: #666;">No hay productos en el inventario</p>';
+                return;
+            }
+
+            // Limpiar el contenedor
+            inventarioLista.innerHTML = '';
+
+            for (const nombre in productos) {
+                const producto = productos[nombre];
+                const claseStock = producto.stock <= 5 ? 'stock-bajo' : '';
+                
+                // Crear el elemento div
+                const productoDiv = document.createElement('div');
+                productoDiv.className = `producto-item ${claseStock}`;
+                
+                // Crear el contenido
+                productoDiv.innerHTML = `
+                    <div>
+                        <strong>${nombre}</strong><br>
+                        <small>Precio: ${producto.precio} Bs</small>
+                    </div>
+                    <div style="text-align: right;">
+                        <strong>Stock: ${producto.stock}</strong>
+                        ${producto.stock <= 5 ? '<br><small style="color: #dc3545;">⚠️ Stock bajo</small>' : ''}
+                        <button class="btn btn-eliminar" data-producto="${nombre}">🗑️ Eliminar</button>
+                    </div>
+                `;
+                
+                // Agregar event listener al botón
+                const btnEliminar = productoDiv.querySelector('.btn-eliminar');
+                btnEliminar.addEventListener('click', function() {
+                    eliminarProducto(this.dataset.producto);
+                });
+                
+                inventarioLista.appendChild(productoDiv);
+            }
+        }
+
+        // Función para actualizar el historial
+        function actualizarHistorial() {
+            const historialLista = document.getElementById('transaccionesLista');
+            
+            if (transacciones.length === 0) {
+                historialLista.innerHTML = '<p style="text-align: center; color: #666;">No hay transacciones registradas</p>';
+                return;
+            }
+
+            let html = '';
+            transacciones.slice(0, 20).forEach(transaccion => {
+                const claseTransaccion = transaccion.tipo === 'venta' ? 'transaccion-venta' : 'transaccion-compra';
+                const icono = transaccion.tipo === 'venta' ? '💰' : '📦';
+                
+                let detalleVenta = '';
+                if (transaccion.tipo === 'venta' && transaccion.metodoPago !== undefined) {
+                    const metodoPagoIcono = transaccion.metodoPago === 'efectivo' ? '💵' : '📱';
+                    const metodoPagoTexto = transaccion.metodoPago === 'efectivo' ? 'Efectivo' : 'QR';
+                    
+                    detalleVenta = `<br><small>${metodoPagoIcono} ${metodoPagoTexto}`;
+                    
+                    if (transaccion.metodoPago === 'efectivo') {
+                        detalleVenta += ` | Pagado: ${transaccion.montoPagado.toFixed(2)} Bs | Cambio: ${transaccion.cambio.toFixed(2)} Bs`;
+                    } else {
+                        detalleVenta += ` | Monto exacto`;
+                    }
+                    
+                    detalleVenta += `</small>`;
+                }
+                
+                html += `
+                    <div class="transaccion-item ${claseTransaccion}">
+                        <div>
+                            <strong>${icono} ${transaccion.producto}</strong><br>
+                            <small>${transaccion.fecha}</small><br>
+                            <small>${transaccion.cantidad} x ${transaccion.precio} Bs</small>
+                            ${detalleVenta}
+                        </div>
+                        <div style="text-align: right;">
+                            <strong>${transaccion.total.toFixed(2)} Bs</strong><br>
+                            <small style="text-transform: uppercase;">${transaccion.tipo}</small>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            historialLista.innerHTML = html;
+        }
+
+        // Función para mostrar alertas
+        function mostrarAlerta(mensaje, tipo) {
+            // Remover alertas anteriores
+            const alertaAnterior = document.querySelector('.alert');
+            if (alertaAnterior) {
+                alertaAnterior.remove();
+            }
+
+            const alerta = document.createElement('div');
+            alerta.className = `alert ${tipo}`;
+            alerta.textContent = mensaje;
+            
+            document.querySelector('.main-content').insertBefore(alerta, document.querySelector('.main-content').firstChild);
+            
+            setTimeout(() => {
+                alerta.remove();
+            }, 3000);
+        }
+
+        // Funciones para limpiar formularios
+        function limpiarFormularioProducto() {
+            document.getElementById('nombreProducto').value = '';
+            document.getElementById('precioProducto').value = '';
+            document.getElementById('stockInicial').value = '';
+        }
+
+        function limpiarFormularioTransaccion() {
+            document.getElementById('productoSelect').value = '';
+            document.getElementById('cantidad').value = '';
+            document.getElementById('montoPagado').value = '';
+            document.getElementById('totalVenta').value = '';
+            document.getElementById('cambioDisplay').textContent = 'Cambio: 0.00 Bs';
+            document.getElementById('metodoPago').value = 'efectivo';
+            cambiarMetodoPago(); // Restaurar la vista por defecto
+        }
+
+        // Función para calcular el total de la venta
+        function calcularTotal() {
+            const productoNombre = document.getElementById('productoSelect').value;
+            const cantidad = parseInt(document.getElementById('cantidad').value) || 0;
+            
+            if (productoNombre && productos[productoNombre] && cantidad > 0) {
+                const total = cantidad * productos[productoNombre].precio;
+                document.getElementById('totalVenta').value = total.toFixed(2);
+                calcularCambio();
+            } else {
+                document.getElementById('totalVenta').value = '';
+                document.getElementById('cambioDisplay').textContent = 'Cambio: 0.00 Bs';
+            }
+        }
+
+        // Función para calcular el cambio
+        function calcularCambio() {
+            const metodoPago = document.getElementById('metodoPago').value;
+            const total = parseFloat(document.getElementById('totalVenta').value) || 0;
+            const cambioDisplay = document.getElementById('cambioDisplay');
+            
+            if (metodoPago === 'qr') {
+                cambioDisplay.textContent = `Pago QR: ${total.toFixed(2)} Bs (Monto exacto)`;
+                cambioDisplay.style.color = '#007bff';
+            } else {
+                const montoPagado = parseFloat(document.getElementById('montoPagado').value) || 0;
+                const cambio = montoPagado - total;
+                
+                if (cambio >= 0) {
+                    cambioDisplay.textContent = `Cambio: ${cambio.toFixed(2)} Bs`;
+                    cambioDisplay.style.color = '#28a745';
+                } else {
+                    cambioDisplay.textContent = `Falta: ${Math.abs(cambio).toFixed(2)} Bs`;
+                    cambioDisplay.style.color = '#dc3545';
+                }
+            }
+        }
+
+        // Función para cambiar método de pago
+        function cambiarMetodoPago() {
+            const metodoPago = document.getElementById('metodoPago').value;
+            const montoEfectivoGroup = document.getElementById('montoEfectivoGroup');
+            
+            if (metodoPago === 'qr') {
+                montoEfectivoGroup.style.display = 'none';
+                document.getElementById('montoPagado').value = '';
+            } else {
+                montoEfectivoGroup.style.display = 'block';
+            }
+            
+            calcularCambio();
+        }
+
+        // Función para mostrar/ocultar la sección de cambio
+        function mostrarCambioSection() {
+            const tipo = document.getElementById('tipoTransaccion').value;
+            const cambioSection = document.getElementById('cambioSection');
+            
+            if (tipo === 'venta') {
+                cambioSection.style.display = 'block';
+                calcularTotal();
+            } else {
+                cambioSection.style.display = 'none';
+            }
+        }
+
+        // Función para eliminar productos
+        function eliminarProducto(nombre) {
+            if (confirm(`¿Estás seguro de eliminar el producto "${nombre}"?`)) {
+                delete productos[nombre];
+                actualizarProductoSelect();
+                actualizarInventario();
+                mostrarAlerta(`Producto "${nombre}" eliminado exitosamente`, 'success');
+            }
+        }
+
+        // Función para generar PDF
+        function generarPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Título
+            doc.setFontSize(20);
+            doc.text('🐔 REPORTE DE VENTA DE POLLOS', 20, 20);
+            
+            // Fecha del reporte
+            doc.setFontSize(12);
+            doc.text(`Fecha del Reporte: ${new Date().toLocaleString('es-ES')}`, 20, 35);
+            
+            // Resumen financiero
+            doc.setFontSize(16);
+            doc.text('RESUMEN FINANCIERO', 20, 55);
+            
+            doc.setFontSize(12);
+            doc.text(`Total Ventas: ${totalVentas.toFixed(2)} Bs`, 20, 70);
+            doc.text(`Total Compras: ${totalCompras.toFixed(2)} Bs`, 20, 80);
+            
+            const ganancia = totalVentas - totalCompras;
+            doc.text(`Ganancia/Pérdida: ${ganancia.toFixed(2)} Bs`, 20, 90);
+            
+            // Inventario actual
+            let y = 110;
+            doc.setFontSize(16);
+            doc.text('INVENTARIO ACTUAL', 20, y);
+            y += 15;
+            
+            doc.setFontSize(10);
+            for (const nombre in productos) {
+                const producto = productos[nombre];
+                doc.text(`${nombre} - Precio: ${producto.precio} Bs - Stock: ${producto.stock}`, 20, y);
+                y += 10;
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+            }
+            
+            // Historial de transacciones
+            y += 10;
+            doc.setFontSize(16);
+            doc.text('HISTORIAL DE TRANSACCIONES', 20, y);
+            y += 15;
+            
+            doc.setFontSize(8);
+            transacciones.forEach(transaccion => {
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                
+                let linea = `${transaccion.fecha} | ${transaccion.tipo.toUpperCase()} | ${transaccion.producto} | ${transaccion.cantidad} x ${transaccion.precio} = ${transaccion.total.toFixed(2)} Bs`;
+                
+                if (transaccion.tipo === 'venta' && transaccion.metodoPago !== undefined) {
+                    const metodoPagoTexto = transaccion.metodoPago === 'efectivo' ? 'EFECTIVO' : 'QR';
+                    linea += ` | ${metodoPagoTexto}`;
+                    
+                    if (transaccion.metodoPago === 'efectivo') {
+                        linea += ` | Pagado: ${transaccion.montoPagado.toFixed(2)} | Cambio: ${transaccion.cambio.toFixed(2)}`;
+                    } else {
+                        linea += ` | Monto exacto`;
+                    }
+                }
+                
+                doc.text(linea, 20, y);
+                y += 8;
+            });
+            
+            // Guardar el PDF
+            const fecha = new Date().toISOString().split('T')[0];
+            doc.save(`reporte-pollos-${fecha}.pdf`);
+            
+            mostrarAlerta('Reporte PDF generado exitosamente', 'success');
+        }
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            actualizarResumen();
+            
+            // Ejemplo inicial
+            productos['Pollo entero'] = { precio: 13.00, stock: 10 };
+            productos['Pechuga'] = { precio: 8.50, stock: 15 };
+            
+            actualizarProductoSelect();
+            actualizarInventario();
+            mostrarCambioSection(); // Mostrar sección de cambio por defecto
+            
+            // Event listeners adicionales
+            document.getElementById('productoSelect').addEventListener('change', calcularTotal);
+        });
+    </script>
+</body>
+</html>
